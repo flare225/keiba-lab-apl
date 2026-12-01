@@ -47,7 +47,7 @@ async function initTargets(){
  let notice=document.getElementById('raceListingNotice');if(!notice){notice=document.createElement('div');notice.id='raceListingNotice';notice.className='notice';(document.getElementById('genericOpsPanel')||selector.parentElement.parentElement).append(notice);}notice.textContent=listing.message;
  const restricted=selectedWeekendTargets(today,listing.races);
  const rs=restricted||orderRaceTargetsForToday(mergeMainRaceTargets(listing.races));
- try{const saved=JSON.parse(localStorage.getItem(ACTIVE_RACE_STORAGE_KEY)||'null');if(!restricted&&saved?.date===today)ensureRaceTarget(rs,saved);}catch{}
+ try{const saved=JSON.parse(localStorage.getItem(ACTIVE_RACE_STORAGE_KEY)||'null');if(!restricted){if(saved?.date===today)ensureRaceTarget(rs,saved);}}catch{}
  selector.innerHTML=rs.map((x,i)=>'<option value="'+i+'">'+esc(x.date+' '+x.venue+x.raceNo+'R '+(x.raceName||x.grade||'')+(x.presetOnly?' · 保存確認待ち':x.cardComplete?' ✓':''))+'</option>').join('');
  if(!rs.length){selector.innerHTML='<option>対象待ち</option>';return;}
  async function choose(i){const next=rs[i];if(!next)return false;target=next;selector.value=String(i);try{const saved=serializeRacePreference(next);if(saved)localStorage.setItem(ACTIVE_RACE_STORAGE_KEY,saved);}catch{}await loadOps();return true;}
