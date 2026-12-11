@@ -48,6 +48,9 @@
     },
     "api/lab-locked-results.js": {
       "maxDuration": 35
+    },
+    "api/lab-learning-export.js": {
+      "maxDuration": 35
     }
   }
 }
