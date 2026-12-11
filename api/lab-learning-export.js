@@ -30,6 +30,7 @@ export default async function handler(req,res,env=process.env,fetcher=fetch){
     let externalRequests=0;
     let readOnly=true;
     let pagesFetched=0;
+    let completed=false;
 
     // Fetch sequentially through the authenticated proxy; never fan out requests.
     while(pagesFetched<MAX_PAGES){
@@ -56,14 +57,14 @@ export default async function handler(req,res,env=process.env,fetcher=fetch){
       pagesFetched++;
       externalRequests+=Number.isFinite(body.externalRequests)?body.externalRequests:0;
       readOnly=readOnly&&body.readOnly===true;
-      if(body.nextCursor===null)break;
+      if(body.nextCursor===null){completed=true;break;}
       if(seenCursors.has(body.nextCursor)||body.nextCursor===cursor)
         return send(res,502,{ok:false,error:'ページ取得カーソルが進まず、重複取得を検出しました。'});
       seenCursors.add(body.nextCursor);
       cursor=body.nextCursor;
     }
 
-    if(pagesFetched>=MAX_PAGES&&cursor!==null)
+    if(!completed)
       return send(res,502,{ok:false,error:'ページ数が安全上限を超えました。JSONを確定しません。'});
     if(records.length!==totalSavedCount)
       return send(res,502,{ok:false,error:`全ページ取得後の件数が一致しません（取得:${records.length}件／保存:${totalSavedCount}件）。JSONを確定しません。`});
