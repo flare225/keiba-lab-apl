@@ -38,6 +38,8 @@ jobs:
           node --check src/index-v1.19.js
           node --check src/index-v1.20.js
           node --check src/index-v1.21.js
+          node --check src/index-v1.22.js
+          node --check api/lab-learning-export.js
       - name: Guard separate Worker name
         run: |
           grep -q '"name": "keiba-lab-app"' wrangler.jsonc
@@ -106,7 +108,7 @@ jobs:
           grep -q '実着順はREPLAYスコアへ戻しません' src/index-v1.17.js
       - name: Guard Vercel replay comparison delivery
         run: |
-          grep -q "../src/index-v1.21.js" api/v116.js
+          grep -q "../src/index-v1.22.js" api/v116.js
           grep -q 'official-last3f-comparison' src/index-v1.17.js
           grep -q '上がり3F' src/index-v1.17.js
           grep -q 'mobile-readable-result-cards' src/index-v1.18.js
@@ -132,3 +134,10 @@ jobs:
 
       - name: Verify initial comparison identity and generated scripts
         run: node --test tests/*.test.mjs
+
+      - name: Guard authenticated learning JSON export
+        run: |
+          grep -q 'view=export&limit=24' api/lab-learning-export.js
+          grep -q 'LABO_MARK_DB_WRITE_TOKEN' api/lab-learning-export.js
+          grep -q 'learningJsonExport' src/index-v1.22.js
+          grep -q 'api/lab-learning-export' src/index-v1.22.js
