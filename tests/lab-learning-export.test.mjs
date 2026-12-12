@@ -19,7 +19,7 @@ test('learning export rejects anonymous requests without contacting Worker',asyn
 });
 
 test('learning export proxies full JSON with server-side bearer auth and no writes',async()=>{
-  const payload={ok:true,format:'json',schemaVersion:1,exportedCount:1,totalSavedCount:1,records:[{raceKey:'2026-12-01:東京:11',record:{allFields:true},originalPrediction:{runners:[{horseNo:1}]},verification:{recordSha256Verified:true}}],readOnly:true,externalRequests:0};
+  const payload={ok:true,format:'json',schemaVersion:1,exportedCount:1,totalSavedCount:1,nextCursor:null,version:'v1',records:[{raceKey:'2026-12-01:東京:11',record:{allFields:true},originalPrediction:{runners:[{horseNo:1}]},verification:{recordSha256Verified:true}}],readOnly:true,externalRequests:0};
   let seen;
   const cookie='labo_owner_marks_v1='+createOwnerSession(secret);
   const res=response();
