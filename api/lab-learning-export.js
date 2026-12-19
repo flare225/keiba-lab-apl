@@ -28,7 +28,6 @@ export default async function handler(req,res,env=process.env,fetcher=fetch){
     let exportedAt=null;
     let version=null;
     let externalRequests=0;
-    let readOnly=true;
     let pagesFetched=0;
     let completed=false;
 
@@ -46,6 +45,8 @@ export default async function handler(req,res,env=process.env,fetcher=fetch){
         !Number.isInteger(body.totalSavedCount)||body.totalSavedCount<0||
         !(body.nextCursor===null||(typeof body.nextCursor==='string'&&body.nextCursor.length>0)))
         return send(res,502,{ok:false,error:'本番APIのエクスポート形式または件数が不正です。'});
+      if(body.readOnly!==true)
+        return send(res,502,{ok:false,error:'本番APIの読み取り専用確認が成立しません。JSONを確定しません。'});
       if(totalSavedCount===null){
         totalSavedCount=body.totalSavedCount;
         exportedAt=body.exportedAt||null;
@@ -54,9 +55,10 @@ export default async function handler(req,res,env=process.env,fetcher=fetch){
         return send(res,409,{ok:false,error:'全ページ取得中に保存件数またはデータ版が変化しました。安全のためJSONを確定しません。'});
       }
       records.push(...body.records);
+      if(records.length>totalSavedCount)
+        return send(res,502,{ok:false,error:'取得件数が保存総件数を超えました。JSONを確定しません。'});
       pagesFetched++;
       externalRequests+=Number.isFinite(body.externalRequests)?body.externalRequests:0;
-      readOnly=readOnly&&body.readOnly===true;
       if(body.nextCursor===null){completed=true;break;}
       if(seenCursors.has(body.nextCursor)||body.nextCursor===cursor)
         return send(res,502,{ok:false,error:'ページ取得カーソルが進まず、重複取得を検出しました。'});
@@ -80,7 +82,7 @@ export default async function handler(req,res,env=process.env,fetcher=fetch){
       pagesFetched,
       records,
       nextCursor:null,
-      readOnly,
+      readOnly:true,
       externalRequests,
       version
     });
